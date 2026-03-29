@@ -1,0 +1,132 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("user")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  wishlist  Product[] @relation("UserWishlist")
+  carts     Cart[]
+  orders    Order[]
+  reviews   Review[]
+  products  Product[] @relation("UserProducts")
+}
+
+model Product {
+  id          String   @id @default(uuid())
+  name        String
+  description String   @db.Text
+  price       Float
+  category    String
+  brand       String
+  stock       Int      @default(0)
+  images      Json?    // Array of { public_id, url }
+  model3D     Json?    // { public_id, url }
+  ratings     Float    @default(0)
+  numReviews  Int      @default(0)
+  
+  userId      String
+  user        User     @relation("UserProducts", fields: [userId], references: [id])
+  
+  reviews     Review[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  wishlistedBy User[]  @relation("UserWishlist")
+  cartItems   CartItem[]
+  orderItems  OrderItem[]
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  name      String
+  rating    Float
+  comment   String   @db.Text
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Cart {
+  id        String     @id @default(uuid())
+  userId    String
+  user      User       @relation(fields: [userId], references: [id])
+  items     CartItem[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model CartItem {
+  id        String   @id @default(uuid())
+  cartId    String
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  qty       Int      @default(1)
+}
+
+model Order {
+  id              String      @id @default(uuid())
+  userId          String
+  user            User        @relation(fields: [userId], references: [id])
+  orderItems      OrderItem[]
+  
+  shippingAddress Json        // { address, city, postalCode, country }
+  paymentMethod   String      @default("Razorpay")
+  paymentResult   Json?       // { razorpay_order_id, razorpay_payment_id, razorpay_signature }
+  
+  itemsPrice      Float       @default(0.0)
+  taxPrice        Float       @default(0.0)
+  shippingPrice   Float       @default(0.0)
+  totalPrice      Float       @default(0.0)
+  
+  isPaid          Boolean     @default(false)
+  paidAt          DateTime?
+  isDelivered     Boolean     @default(false)
+  deliveredAt     DateTime?
+  orderStatus     String      @default("Processing") // Processing, Shipped, Delivered, Cancelled
+  
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model OrderItem {
+  id        String  @id @default(uuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name      String
+  qty       Int
+  image     String
+  price     Float
+}
+
+model Coupon {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  discount    Float
+  minPurchase Float    @default(0)
+  maxDiscount Float?
+  isActive    Boolean  @default(true)
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

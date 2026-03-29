@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply font-body text-on-surface selection:bg-primary selection:text-on-primary antialiased;
+  }
+}
+
+@layer utilities {
+  .glass-card { 
+    background: rgba(255, 255, 255, 0.7); 
+    backdrop-filter: blur(20px); 
+    -webkit-backdrop-filter: blur(20px); 
+  }
+  
+  .mesh-gradient { 
+    background: radial-gradient(at 0% 0%, #dde1ff 0%, transparent 50%), 
+                radial-gradient(at 100% 0%, #ffdbcf 0%, transparent 50%), 
+                radial-gradient(at 100% 100%, #efefff 0%, transparent 50%), 
+                radial-gradient(at 0% 100%, #f3f3f5 0%, transparent 50%); 
+  }
+
+  .nav-scrolled { 
+    background-color: rgba(255, 255, 255, 0.75); 
+    backdrop-filter: blur(24px); 
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05); 
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3); 
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
